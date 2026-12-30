@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node build.js && node cut/build.js",
+    "test": "node game.test.js && node cut/game.test.js && node cut/layout.test.js && node cut/wildcat.test.js && node cut/rider.test.js && node cut/cloth.test.js && node cut/halfpipe.test.js && node cut/scan.test.js && node cut/frameStats.test.js && node cut/budget.test.js && node cut/mobile.test.js && node cut/snow.test.js && node cut/powder.test.js && node cut/visible.test.js && node cut/rider-mobile.test.js && node cut/motion/export.mjs --check"
+  }
+}

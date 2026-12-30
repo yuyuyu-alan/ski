@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Skybound · 后空翻动作对比</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box} :root{--ink:#12243b;--dim:#586e84;--rule:#d4e0e6;--teal:#00897c;--orange:#ec5823}
+body{margin:0;color:var(--ink);background:#f2f6f8;font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1290px;padding:0 clamp(15px,4.5vw,68px) 20px;margin:auto}header,.row,button,.controls,.tools,.label,.time,.step,.view,.speed{display:flex;align-items:center}
+header,.row,.controls{justify-content:space-between}header{padding:21px 0;border-bottom:1px solid var(--rule)}.brand{font:bold italic 19px Arial;letter-spacing:.7px;display:flex;align-items:center;gap:8px}.brand svg{color:var(--orange);width:34px;height:24px}
+.meta{font:600 11px ui-monospace,monospace;color:var(--dim);letter-spacing:1.7px}h1{font-size:clamp(23px,2.35vw,36px);letter-spacing:-.03em;margin:0;line-height:1.35}p{margin:5px 0 0;color:var(--dim);font-size:13px}
+.row{margin:25px 0 19px;gap:10px;flex-wrap:wrap}.view,.speed{background:#e2ebf0;border-radius:11px;padding:4px;gap:2px}
+button{font:inherit;font-weight:550;border:none;color:var(--dim);background:none;border-radius:8px;justify-content:center;cursor:pointer;gap:6px;padding:8px 14px;transition:background .15s,color .15s;touch-action:manipulation}
+button:hover{color:var(--ink);background:#f8fbfc}button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #162d401c}
+button:focus-visible,input:focus-visible{outline:3px solid #74abc8;outline-offset:3px}button svg,.hint svg{stroke:currentColor;fill:none;width:18px;height:18px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet{border:1px solid #ccd9e1;border-radius:20px;background:white;overflow:hidden;box-shadow:0 12px 34px #1c4a660a}
+.stage{position:relative;height:clamp(335px,51vh,590px);isolation:isolate;background:linear-gradient(#cedce53d 1px,transparent 1px),linear-gradient(90deg,#cedce53d 1px,transparent 1px),linear-gradient(#fcfdfe,#eaf1f5);background-size:32px 32px,32px 32px,auto;user-select:none}
+.pane{position:absolute;inset:0 50% 0 0;pointer-events:none;padding:22px 25px;--c:var(--teal);display:flex;justify-content:space-between;flex-direction:column}
+.pane:nth-of-type(2){inset:0 0 0 50%;--c:#d64e16;border-left:1px solid #cad8e3}
+.label{font-size:17px;font-weight:700;gap:8px}.label i{width:11px;height:11px;border-radius:3px;background:var(--c)}
+.time{justify-content:space-between;color:var(--dim);font-size:13px}.time b{font:600 16px ui-monospace,monospace;color:var(--c)}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);border-radius:20px;padding:6px 10px;background:#eaf1f5;display:flex;gap:5px;align-items:center;white-space:nowrap;color:#587087;font-size:12px;pointer-events:none}
+.controls{border-top:1px solid var(--rule);padding:19px 25px;gap:27px}
+.step{gap:5px}.step button{width:36px;height:36px;padding:0;color:var(--ink)}.step button:hover{background:#edf3f6}
+#play{border-radius:50%;background:var(--ink);color:white;width:45px;height:45px}#play:hover{background:#305276}
+.timeline{flex:1;min-width:0}.frame{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px}.frame span{font-size:12px;color:var(--dim);font-weight:500}
+.rail{position:relative;padding:2px 0}.rail:after{content:"";position:absolute;bottom:1px;left:8px;right:7px;height:4px;background:linear-gradient(to right,#a2b8c9 1px,transparent 1px) 0 0/calc((100% - 1px)/var(--steps,15)) 100%;pointer-events:none}
+.rail.landing:before{content:"";position:absolute;bottom:0;left:calc(8px + (100% - 16px)*var(--touch));width:3px;height:6px;transform:translateX(-1px);background:var(--orange);pointer-events:none}
+input{appearance:none;-webkit-appearance:none;margin:0;width:100%;display:block;background:transparent;cursor:pointer;height:26px}
+input::-webkit-slider-runnable-track{height:5px;border-radius:10px;background:linear-gradient(90deg,var(--ink) var(--progress),#dee7ee var(--progress))}
+input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:100%;background:white;box-shadow:0 1px 5px #1e314740;border:4px solid var(--ink);margin-top:-5.5px}
+input::-moz-range-track{background:#dee7ee;height:5px}input::-moz-range-progress{background:var(--ink);height:5px}input::-moz-range-thumb{background:white;border:4px solid var(--ink);border-radius:100%}
+.speed button{font-size:13px;padding:6px 11px}.note{display:flex;align-items:flex-start;color:var(--dim);font-size:13px;margin:19px 3px 0;gap:10px;line-height:1.8}
+.note b{color:#24415a}.info{border:1.5px solid #6e8494;border-radius:100%;width:17px;min-width:17px;height:17px;text-align:center;line-height:14px;font:600 12px/14px Georgia;margin-top:3px}
+.key{margin-left:auto;text-align:right;white-space:nowrap;font-size:12px}kbd{font:inherit;padding:1px 6px;border-radius:4px;border:1px solid #cedce4;background:#fff}
+@media(max-width:780px){header{padding:15px 0}.stage{height:clamp(270px,54vw,398px)}.row{margin:18px 0 16px}.controls{gap:14px;padding:14px}.step{gap:0}.pane{padding:16px}.key,.hint{display:none}.label{font-size:15px}.time,.note{font-size:12px}.time b{font-size:14px}.view button{padding:7px 11px}.speed button{padding:5px 7px}}
+@media(max-width:600px){.controls{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:9px}.timeline{grid-column:1/-1;grid-row:1}.stage{height:clamp(245px,65vw,320px)}.pane{padding:12px 10px}.time{font-size:11px}.time b{font-size:12px}.label{font-size:14px;gap:6px}.label i{width:8px;height:8px}.meta{font-size:10px;letter-spacing:1px}.brand{font-size:16px}.view{width:100%}.view button{flex:1;font-size:13px}.sheet{border-radius:14px}.speed button{padding:7px 10px}.row p{font-size:12px}.note{margin:13px 0}.step{gap:4px}#play{width:41px;height:41px}}
+@media(max-height:720px) and (min-width:780px){header{padding:13px 0}.row{margin:15px 0}.note{margin-top:12px}.controls{padding:15px 22px}.stage{height:clamp(280px,49vh,360px)}}
+.source{margin:9px 30px;color:var(--dim);font-size:12px}
+summary{cursor:pointer;width:fit-content;font-weight:500}.source p{font-size:12px;max-width:75ch}
+.source a{color:inherit}.source div{margin-top:8px}
+.section,.tools{display:flex;gap:8px}.section{background:#e2ebf0;border-radius:11px;padding:4px;gap:2px}
+.section button[aria-pressed=true]{background:var(--ink);color:white}
+#contact{color:#b9410e;font-size:12px;padding:0 6px;line-height:20px}
+#contact:hover{background:#fff1eb}#contact[hidden]{display:none}
+.controls{min-height:84px}
+@media(max-width:1160px){.row{gap:12px}.tools{width:100%;justify-content:space-between}.row p{margin-top:3px}}
+@media(max-width:740px){.row{margin:12px 0}.section button,.view button{font-size:13px;padding:7px;white-space:nowrap;flex:1}.tools{display:grid;grid-template-columns:1fr;gap:6px}.view button svg{display:none}.note{margin-bottom:7px}.time b{font-size:11px}.source{margin:10px 0}.frame span{font-size:11px}}
+@media(max-width:360px){.section button,.view button{padding:6px 4px}.row p{font-size:11px}.time{font-size:10px}.pane{padding:11px 8px}.controls{padding:11px 10px;gap:9px 4px}.speed button{padding:7px 6px}.step{gap:0}.frame{font-size:12px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 42 27"><path fill="currentColor" d="M0 25 19 1l7 9-4 5-3-5L7 25zm12 0L29 4l13 21H29l-3-5h7l-5-7-9 12z"/></svg>SKYBOUND</div><div class="meta">动作分析　/　V3.1</div></header>
+<div class="row"><div><h1>单周后空翻</h1><p><span id="sync"></span>拖动可旋转视角。</p></div>
+<div class="tools">
+<div class="section" role="group" aria-label="动作片段"><button data-clip="layout" aria-pressed="true">直体后翻</button><button data-clip="flip" aria-pressed="false">抓板后翻</button><button data-clip="landing" aria-pressed="false">直体落地</button><button data-clip="double" aria-pressed="false">双周落地</button></div>
+<div class="view" role="group" aria-label="视角"><button data-v="0" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>斜前方</button><button data-v="1">正面</button><button data-v="2">侧面</button></div></div></div>
+<div class="sheet">
+<div class="stage"><canvas aria-label="左右两组骨架的同步三维预览"></canvas>
+<div class="pane"><div class="label"><i></i><span id="origin">视频估算</span></div><div class="time"><span id="video-label">播放器时间</span><b id="a"></b></div></div>
+<div class="pane"><div class="label"><i></i><span id="target">游戏骨架</span></div><div class="time"><span id="game-label">游戏进度</span><b id="b"></b></div></div>
+
+</div>
+<div class="controls">
+<div class="step">
+<button id="prev" aria-label="上一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14M18 5 8 12l10 7z"/></svg></button>
+<button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="glyph" fill="currentColor" d="M6 4v16l13-8z"/></svg></button>
+<button id="next" aria-label="下一帧"><svg viewBox="0 0 24 24"><path d="M19 5v14M6 5l10 7-10 7z"/></svg></button>
+</div>
+<div class="timeline"><div class="frame"><div id="frame"></div><button id="contact" hidden>跳至触雪</button><span id="phase"></span></div><div class="rail"><input aria-label="动作进度" id="scrub" type="range" min="0" step="1"></div></div>
+<div class="speed" role="group" aria-label="播放速度"><button data-s=".25" aria-pressed="false">0.25×</button><button data-s=".5" aria-pressed="false">0.5×</button><button data-s="1" aria-pressed="true">1×</button></div>
+</div></div>
+<div class="note"><span class="info">i</span><div><b>单机位视频估算</b>　<span id="timing"></span><br>两组骨架按身体中心对齐，省略飞行轨迹。深度和被遮挡的关节位置由模型估算。</div><div class="key"><kbd>空格</kbd> 播放或暂停　<kbd>←</kbd> <kbd>→</kbd> 逐帧查看</div></div>
+<details class="source"><summary>数据与方法</summary><div>
+<div id="layout-source"><p>直体后翻参考 Christian Eriksson 的 <a href="https://vimeo.com/127430479">Hemsedal Backflip 120 fps</a>（Vimeo，2015）。标题中的 120 fps 拍摄帧率未经独立核实。帧号和时间均按播放器中的慢动作版本计算。本版复用已有数值观测，按双向光流分歧重新拟合三维姿势。未取得新的高速原片。</p>
+<p id="fit-stats"></p></div>
+<p id="grab-source" hidden>参考 Snowboard Addiction 的 <a href="https://progresspedia.org/courses/snowboarding/wildcat/">Wildcat 教学片段</a>（Progresspedia）。公开文件播放为 24 fps，拍摄帧率未核实。第 12–110 帧的 619 个手工标注点与 416 个光流跟踪点用于估计关节和板姿。第 90 帧估计触雪。镜头遮挡处为推算，双周的额外一圈由游戏生成。</p>
+<p>帧号从 0 开始。左图在估算帧之间插值，右图实时计算游戏骨架。倍速按钮控制对比播放速度。本页不含原视频或音频，引用来源不授予原片使用权。</p>
+<p>起跳和落地的重心与平衡动作参考 Jinglun Yu（2026）的 U 型场地正面转体 360°。该动作不含后空翻。惯性传感器记录经滤波、骨架适配与重采样后用于游戏。Raw data (supplemental file 3)，Figshare，<a href="https://doi.org/10.6084/m9.figshare.31240120.v1">数据来源</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
+</div></details></main><!--JS--></body></html>

@@ -1,0 +1,63 @@
+Skybound 2.8 • laid-out snowboard backflip
+
+Reference for measurements of sporting movement
+Christian Eriksson, Hemsedal Backflip 120 fps 2015
+https://vimeo.com/127430479
+
+The author labels the shot 120 fps. Public slow-motion playback is 30 fps.
+No original exposure metadata, uniform fourfold slow-down or independent
+camera sync is assumed. Download and offline viewing were disabled on
+the public page. Measurements were made from the muted public player.
+We have not obtained a licence for the movie. No picture, sound, branding
+or likeness from it is distributed. No endorsement or rights in the
+reference footage are granted. Check permissions before a commercial
+release. This is an estimated sports pose for an anonymous game rig.
+
+Observations
+The reference plane is 640 × 360, top-left origin, in display-frame
+units at 30 fps. Labels n are zero-based, using the view at (n+0.45)/30 s.
+The measured window is 276–510 inclusive. It begins when the rider
+emerges from behind the crest, after rotation has begun. The estimated
+snow contact is 468. For the 40 manual poses we used a six-frame stride
+and moved the mark at 450 to 449. Their two views were identical. Frame
+450 is left empty. There are 496 manual marks of the visible or partially
+visible tips, boots and joint centres. Some points are obscured by the
+jacket and the deck. Unmarked points contribute no pixel residual.
+
+In addition to those anchors, 2,240 positions were tracked on the
+intervening views with Farnebäck flow in both time directions. The
+two tracks are time-weighted between anchors, rejecting disagreements
+over 11 px, unbracketed points and the repeat. These estimates are
+correlated with the original marks. landmarks.csv includes the anchors,
+anchors.csv contains only the manual observations. Skybound 2.7 refits
+the same 2,736 measurements. There is no new video. The saved forward
+and backward flow fields were traced again to obtain cycle.csv, the
+per-observation disagreement in pixels for each of 2,240 tracked points.
+These three tables suffice for the solve. They contain no source pixels.
+
+Offline rebuild
+Install NumPy and SciPy (tested with 2.3.5 and 1.17.0). Keep ../temporal.py and the adjacent
+snowflip directory. From here run python3 -B reconstruct.py, then
+python3 -B validate.py. OPENBLAS_NUM_THREADS=1 is recommended for timing.
+Camera, board, pelvis, spine, knee poles, elbows, wrists and neck are fit
+jointly with soft constraints. Manual marks get more weight than flow.
+Tracked points lose weight as disagreement grows. A soft minimum reach
+limits extreme elbow folds in foreshortened views. The shared pose prior
+is looser than in 2.6 to permit a larger arm sweep. Camera focal length, body proportions,
+deck length, boot spacing and depth are estimates. Single-camera
+projection cannot uniquely determine them. The reconstruction is not a
+sensor recording. Image-space prediction does not establish 3D accuracy.
+
+solve.json stores 235 estimates, indexed from the start of this window.
+Board space is metres, +X to the nose, +Y up, −Z to the toe edge.
+camera rows contain centre x/y in px, scale, azimuth and elevation.
+boardZYX is in radians. xyz contains joint positions in the listed order.
+sample.json smooths and maps 193 samples to one complete gameplay turn.
+Its 30 channels match ../snowflip/sample.json. The initial hidden rotation
+and final ramp pitch are compensated by two quintic ramps that preserve
+the fitted pitch through the inversion. This retiming is intentional.
+exit.json contains 61 shoulder-relative arm and trunk poses. Row 18 is
+contact, and rows 0 and 60 are −0.180 and +0.420 s in the game.
+The takeoff and touchdown also incorporate the separate Yu dataset
+credited in ../halfpipe/CREDITS.txt. The double uses the grab path
+credited in ../wildcat/CREDITS.txt with a synthetic extra turn.

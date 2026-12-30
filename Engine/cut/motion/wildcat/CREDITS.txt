@@ -1,0 +1,105 @@
+Skybound 3.1 • Wildcat snowboard backflip
+
+Movement reference
+Snowboard Addiction, How to Wildcat on a Snowboard
+https://snowboardaddiction.com/blogs/training-education/how-to-wildcat-on-a-snowboard
+Clip and source credit from Progresspedia
+https://progresspedia.org/courses/snowboarding/wildcat/
+https://progresspedia.org/content-images/snowboarding/wildcat.mp4
+https://snowboardaddiction.com/policies/terms-of-service
+
+Public silent playback file, 800 x 450, 111 frames at 24 fps (4.625 s).
+No verified camera rate, slow-motion ratio or frame interpolation history.
+No video, logo, athlete likeness, audio or article text is distributed.
+Measurements of sports motion drive an independently designed game rig.
+Access to this clip does not establish open reuse or commercial rights.
+Review permissions before distribution or commercial use. No endorsement.
+
+Offline rebuild
+Preserve ../temporal.py and ../snowflip/lift.py (shared solver and human
+model). From this folder run python3 -B fit.py and python3 -B validate.py
+with NumPy and SciPy. OPENBLAS_NUM_THREADS=1 can reduce CPU contention.
+To verify the landmark and motion tables against a local copy of the clip, run
+python3 -B track.py /path/to/wildcat.mp4 with OpenCV 4.12 installed.
+
+Frames 12–110 inclusive in the public file, zero-based. The origin of
+image coordinates is the upper left corner. The 52 frames in anchors.csv
+contain 619 manual estimates of board tips, boot shells, knees, pelvis,
+shoulders, elbows, gloves and head. Limb assignment and occluded joint
+depth are ambiguous. The nearer grabbing hand is treated as the trailing
+hand. For landmarks.csv, bidirectional Farnebäck tracking filled in 416
+points between anchors. In a full-height strip at columns 240–659 the
+tracking used 4 levels, scale 0.5, window 21, 4 iterations, poly_n 5 and
+sigma 1.1. Two projected tracks are blended in proportion to proximity
+to the previous and next mark, excluding disagreements over 11 pixels.
+Frames 78–110 use manual marks on every frame, including rechecked
+board and head positions during release. Blank cells have no observation.
+The original tables remain unchanged from version 2.9.
+
+Version 3.1 adds tracks.csv. For frames 80–106, track.py launches nine
+samples around each visible mark on a 4 px grid. Pyramidal Lucas-Kanade
+flow follows each sample up to three frames in each direction, using
+17 px windows and three levels. Every hop must close its forward and
+reverse loop within 1.25 px and pass a patch error threshold. At least
+four samples must agree within a median deviation of 2 px.
+
+The table records 1,169 patch displacements, indexed by source, target
+and joint. They share annotations and image content. They do not count
+as additional human labels. The solver pools them into 277 constraints,
+discounting longer, noisier or inconsistent paths. All three CSV files
+suffice to refit, without redistributing the video.
+
+The 99 rows in solve.json are a monocular estimate using shared limb
+lengths, soft pose and reach limits, a board contact prior and smoothed
+accelerations. The effective focal length is estimated. Camera and stance
+hypotheses were compared on this clip. Camera parameters and boardZYX
+follow project() in fit.py. Points are metres relative to the board, +X
+toward the nose, +Y up, -Z toward the toe edge. Angles are radians.
+
+The first pass reproduces the version 2.9 fit. The second estimates a
+single 3-D offset per observed boot shell across the entire sequence.
+These offsets are relative to nominal marker locations on the board.
+The two anatomical ankles remain fixed. The solver then refits pose and
+camera together. It uses a joint-wise robust pixel loss, more weight on
+the knees, hip, near arm, gloves and head, and stronger smoothing of
+camera angles, limb depth, pelvis rotation and neck rotation.
+
+The third pass uses the measured patch motion to refine the boot shell
+locations and then refits the camera and 3-D pose across all 99 frames.
+Robust pixel residuals limit the effect of a moving sleeve or snow spray.
+
+Validation
+Both versions are refitted on identical subsets of the original marks.
+A removed mark cannot seed a displacement or contribute to calibration.
+track.py verifies each fold by repeating tracking with the removed
+labels absent and comparing the complete result with source filtering.
+Intermediate tracks from masked endpoints are excluded in both versions.
+
+Frames 90–98 fall in the first 180 ms of game recovery at 48 samples per
+game second. Alternating withheld frames cover all 99 marks once. RMS
+pixel error went from 3.283 to 3.159 and median from 2.378 to 2.335.
+Among 63 body marks excluding the board and boots, RMS went from 2.742
+to 2.729 and the median rose slightly from 2.041 to 2.078 px.
+
+On 77 withheld marks around release and recovery (frames 83, 85, 87, 89,
+100, 102, 104) RMS went from 4.581 to 4.483 px. In the original control
+gaps (frames 32, 56, 86, 94), RMS went from 10.548 to 10.511 px.
+These comparisons guided selection of the tracking model on this clip.
+In a separate check after selecting the model, validate.py drops all
+six consecutive frames 87–92. RMS across those 66 marks fell from 5.436
+to 5.278 px, but RMS over the 42 body marks rose from 4.817 to 5.321 px.
+Body motion remains uncertain across extended gaps in the annotations.
+
+With all 1,035 observations included, the median reprojection error is
+2.729 px and RMS is 5.262 px. These diagnostics measure 2-D agreement.
+Depth, camera rate, contact timing and accuracy on other clips remain
+uncertain.
+
+sample.json maps display frames 20–90 to a 0.94 s compact game rotation,
+using 81 shape-preserving samples. The second revolution is synthesized.
+exit.json holds the two wrist/elbow offsets relative to their shoulders,
+trunk tilt/twist/roll, pelvis xyz, pelvis yaw/roll and neck pitch/roll
+for frames 82–110. Frame 90 is our estimated contact. The game uses
+48 samples per game second in recovery,
+blending with the separate on-snow IMU data credited in ../halfpipe.
+Neither resampling nor export at 60 Hz implies a higher camera rate.

@@ -1,0 +1,17 @@
+Snowboarder 3D Scan - Artec 3D by CIMtech Inc.
+https://sketchfab.com/3d-models/snowboarder-3d-scan-artec-3d-72889fe1cc804fb697f6b6b806cceede
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Skybound separates and resamples the static mannequin's shell, sleeve and
+snow-pant surfaces. We neutralized the stance, changed fit, colours and
+materials, added closures, equipment and seam details and rigged the
+surfaces to a custom animated skeleton and a secondary cloth simulation.
+The original dot-pattern texture, beanie, gloves and boots are omitted.
+
+Source GLB distributed in Objaverse by Allen Institute for AI, Deitke et al.
+https://objaverse.allenai.org/ (database under ODC-By 1.0)
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-149/72889fe1cc804fb697f6b6b806cceede.glb
+To rebuild profile.json run python3 cut/scan/bake.py /path/to/scan.glb
+from Engine with Python 3, NumPy and SciPy. The original 300,000 triangles
+are only needed at bake time. No user credentials are needed at runtime.

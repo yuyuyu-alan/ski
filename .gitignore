@@ -1,0 +1,11 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.build/
+
+node_modules/
+.preview/
+
+# Offline asset prep
+__pycache__/

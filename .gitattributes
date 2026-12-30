@@ -1,0 +1,3 @@
+# Generated offline engine, including bundled shaders and base64 assets.
+Skybound/summit.html -diff linguist-generated=true
+Skybound/cut.html -diff linguist-generated=true

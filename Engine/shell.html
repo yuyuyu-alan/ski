@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c569e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<title>Skybound · 雪境飞跃</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none;margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Arial,sans-serif;color:white;background:#145fa6}
+:root{--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);--safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);--g:clamp(14px,5vw,36px);--ink:#0c213c;--sun:#ffdf40;--control:min(22vw,10.6dvh,104px)}
+button{appearance:none;border:none;display:flex;align-items:center;justify-content:center;margin:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer;font-weight:800}
+button:active{filter:brightness(.93);scale:.97}
+button:focus-visible{outline:3px solid #ffdc32;outline-offset:4px}
+[hidden]{display:none!important}
+#gl,#hud,#overlay,#loading{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none;background:linear-gradient(#001c4026,transparent 18%,transparent 70%,#44628d24)}
+#hud button{pointer-events:auto}
+#hud.ready{background:linear-gradient(#04245155,transparent 20%,transparent 69%,#4978a732)}
+header{position:absolute;top:calc(var(--safeT) + clamp(10px,3.1dvh,32px));left:calc(var(--safeL) + var(--g));right:calc(var(--safeR) + var(--g));height:44px;display:flex;align-items:center;justify-content:space-between}
+.glass{background:linear-gradient(155deg,#142d4ce8,#081729e8);box-shadow:0 3px 10px #0b274820,inset 0 1px 1px #effbff59;border:1px solid #d7eeff70}
+#points{display:flex;align-items:center;gap:9px;border-radius:36px;height:39px;min-width:84px;padding:0 18px 0 14px;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+#points svg{width:19px;height:24px}
+#points.flash{color:var(--sun)}
+#pause{width:44px;height:44px;border-radius:50%}
+#pause:before{content:"";width:5px;height:16px;background:white;border-radius:2px;box-shadow:9px 0 0 white;transform:translateX(-4.5px)}
+#distance{position:absolute;left:54%;transform:translateX(-50%);width:min(27vw,205px);display:grid;gap:6px;text-align:center;font-size:13px;line-height:1;font-weight:700;text-shadow:0 1px 4px #0c315c;font-variant-numeric:tabular-nums}
+.meter{height:5px;background:#071b38a3;border-radius:7px;overflow:hidden;box-shadow:0 1px 0 #ffffff57}
+.meter i{display:block;width:100%;height:100%;transform-origin:left;background:var(--sun)}
+#brand{position:absolute;top:max(calc(var(--safeT) + 64px),10.3dvh);left:0;width:100%;text-align:center}
+h1{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;transform:skew(-12deg) scaleX(.99);font-size:min(12.6vw,6.6dvh,78px);letter-spacing:-.058em;line-height:1.05;margin:0;font-weight:1000;-webkit-text-stroke:.032em white;text-shadow:0 2px #3771a8,0 4px #082953,0 7px 13px #05285847}
+#brand div{margin-top:9px;font-weight:800;font-size:clamp(12px,3.45vw,18px);letter-spacing:.38em;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 4px #06274b80}
+#brand div:before,#brand div:after{content:"";width:30px;height:3px;transform:skew(-26deg);background:var(--sun);margin:0 12px 0 6px}
+#message{position:absolute;left:50%;top:max(16%,calc(var(--safeT) + 71px));transform:translateX(-50%);text-align:center;font-weight:800;font-size:18px;text-shadow:0 2px 6px #022348,0 0 2px #02234899;white-space:nowrap}
+#message.box{padding:9px 19px; color:var(--ink);text-shadow:none;border-radius:60px;background:var(--sun);box-shadow:0 5px 15px #0d29412b}
+#message.missed{background:#fff}
+#air{height:6px;width:min(174px,44vw);margin-top:8px}
+#air i.danger{background:#ff603b}
+footer{position:absolute;left:calc(var(--safeL) + var(--g));right:calc(var(--safeR) + var(--g));bottom:calc(var(--safeB) + clamp(16px,5dvh,58px));display:flex;align-items:center;justify-content:space-between;gap:10px}
+#hint{color:#102843;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 3.5dvh);display:flex;align-items:center;font-size:min(3.6vw,16px);white-space:nowrap;font-weight:700;text-shadow:0 1px 4px white}
+#hint i{display:block;width:4px;height:4px;border-radius:50%;background:#536c80;margin:0 10px}
+.round{width:var(--control);height:var(--control);border-radius:50%;border:2px solid #fffd;box-shadow:0 2px 6px #071e392e,inset 0 0 0 2px #0b152587,inset 0 2px 4px #e3f4ff4d;background:linear-gradient(145deg,#142c48d9,#0a1c32f5);position:relative;flex-shrink:0}
+#steer:before{content:"";position:absolute;inset:5%;border-radius:50%;background:repeating-conic-gradient(#e0f6ff94 0deg 1.8deg,transparent 1.8deg 10deg);mask:radial-gradient(transparent 59%,black 60%);-webkit-mask:radial-gradient(transparent 59%,black 60%);clip-path:polygon(0 0,100% 0,100% 27%,50% 50%,100% 73%,100% 100%,0 100%,0 73%,50% 50%,0 27%)}
+#steer svg{width:79%;position:absolute}
+#knob{background:#fff;box-shadow:0 2px 7px #0b1a32a3;width:40%;height:40%;border-radius:50%;display:grid;place-items:center}
+#knob:before{content:"";width:2px;height:33%;background:#8490a3;box-shadow:4px 0 0 #8490a3,-4px 0 0 #8490a3}
+#steer.active #knob{background:var(--sun)}
+#action{flex-direction:column;font-size:calc(var(--control)*.17);font-weight:750;line-height:1.3;gap:2px}
+#action svg{width:38%;height:38%;stroke:currentColor;stroke-width:2.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#action.lit{background:linear-gradient(#fff369,#ffd426);color:#12243e;border-color:#12243e;box-shadow:0 0 0 3px #fffc,0 2px 14px #f8cc1e9a}
+#action.risk{background:#b74125}
+.primary{background:linear-gradient(165deg,#ffeb61,#ffd028);border:2px solid var(--ink);box-shadow:0 4px var(--ink),inset 0 2px #fffb9a;color:var(--ink);font-size:min(4.6vw,20px);border-radius:50px;width:min(40vw,203px);height:clamp(44px,6.5dvh,58px);gap:9px}
+.primary:before{content:"";border:8px solid transparent;border-left:13px solid var(--ink);width:0;height:0;margin-right:-8px}
+#speed{text-align:center;line-height:1;color:var(--ink);text-shadow:0 1px 4px #fff;font-weight:800;font-size:12px}
+#speed b{display:block;font-size:31px;font-style:italic;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin-bottom:3px}
+#overlay,#loading{display:flex;align-items:center;justify-content:center;background:#041a35a8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:center}
+#panel{width:min(90vw,347px);border-radius:28px;background:linear-gradient(140deg,#183655f2,#06172bf5);border:1px solid #ffffff47;padding:30px 20px;box-shadow:0 20px 62px #001b3a75}
+#panel h2{margin:0 0 15px;font-weight:850;font-size:25px}
+#result{display:block;font-size:48px;letter-spacing:-2px;font-weight:900;font-style:italic;color:var(--sun);line-height:1.2}
+#panel button{margin:0 auto;min-width:186px}
+#stats{display:flex;margin:22px 0 12px;font-size:12px;color:#ccdcec}
+#stats div{flex:1}
+#stats div+div{border-left:1px solid #ffffff33}
+#stats b{display:block;color:#fff;font-size:19px;line-height:1.5}
+#panel p{font-size:14px;color:#e3f3ff;line-height:1.8;margin:19px 0 24px}
+#panel #restart{margin-top:14px;min-height:40px;font-size:15px}
+#loading{background:#0d3460;flex-direction:column;font-size:17px;gap:15px}
+#loading b{font:italic 900 35px Arial;color:white}
+#loading button{background:#ffdc3e;padding:14px 36px;color:var(--ink);border-radius:30px}
+@media(max-height:600px){#brand{top:12%}#brand div{font-size:11px;margin-top:5px} #hint{display:none}header{top:calc(var(--safeT) + 7px)}#panel{padding:15px}#panel p{display:none}#panel h2{margin:0;font-size:21px}#result{font-size:34px}#stats{margin:12px 0}#message{top:18%;font-size:15px}}
+@media(orientation:landscape){:root{--control:min(21dvh,96px)}#brand{top:6%}#message{top:16%;left:max(21%,142px);font-size:15px}#air{width:120px}h1{font-size:min(9.5dvh,62px)}#hint{display:none}footer{bottom:calc(var(--safeB) + 3dvh)}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="雪境飞跃 3D 滑雪赛道"></canvas>
+<main id="hud" class="ready" hidden>
+<header>
+<div id="points" class="glass"><svg viewBox="0 0 20 24"><path fill="#ffb000" d="M10 0 20 11 10 24 0 11Z"/><path fill="#ffed82" d="M10 0 9 11H0Z"/><path fill="#ffcf05" d="M0 11H10V24Z"/><path fill="#ffe74d" d="M10 0 20 11H9Z"/></svg><span id="score">0</span></div>
+<div id="distance" hidden><span id="metres"></span><div class="meter"><i id="progress"></i></div></div>
+<button id="pause" class="glass" aria-label="暂停"></button>
+</header>
+<div id="brand"><h1>SKYBOUND</h1><div>雪境飞跃</div></div>
+<div id="message" hidden><span id="notice"></span><div class="meter" id="air" hidden><i id="airleft"></i></div></div>
+<footer>
+<div id="hint">左手转向<i></i>右手起跳<i></i>再点后空翻</div>
+<button id="steer" class="round" aria-label="左右拖动转向"><svg viewBox="0 0 72 18" fill="none" stroke="white" stroke-width="3"><path d="m7 3-6 6 6 6M65 3l6 6-6 6"/></svg><span id="knob"></span></button>
+<button id="play" class="primary">开始滑行</button>
+<div id="speed" hidden><b id="km"></b>km/h</div>
+<button id="action" class="round"><svg viewBox="0 0 32 32"><path id="jump" d="M4 17 16 6 28 17M4 26 16 16 28 26"/><path id="spin" d="M4 5v10l10-5M5 13a12 12 0 1 1 3 12M10 21l13-5"/></svg><span id="label">起跳</span></button>
+</footer>
+</main>
+<div id="overlay" hidden>
+<section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+<h2 id="heading">已暂停</h2><strong id="result"></strong>
+<div id="stats"><div>后空翻<b id="landed"></b></div><div>晶体<b id="crystals"></b></div><div>最佳成绩<b id="best"></b></div></div>
+<p id="instruction"></p>
+<button id="resume" class="primary">继续滑行</button><button id="restart">重新开始</button>
+</section>
+</div>
+<div id="loading"><b>SKYBOUND</b><span id="status">正在准备雪道…</span><button id="retry" hidden>重新加载</button></div>
+<!--ENGINE-->
+</body></html>

@@ -1,0 +1,39 @@
+Skybound 2.7 — snowboard backflip from a single camera
+
+Visual reference for the numerical observations
+Red Bull, “Happy Joy GIF by Red Bull”, GIPHY.
+https://giphy.com/gifs/redbull-3o6gaYpCy25SPkchSE
+480 × 270 MP4 rendition, 15 frames/s, source indices 0–21 (zero-based).
+278 image-space observations were manually marked across 22 frames.
+The source footage is publicly viewable. No licence to redistribute the
+footage is assumed or granted here. No original frames, likeness, logos
+or audio from it are included. No affiliation or endorsement is implied.
+
+Scope
+The observation file records estimates of athletic movement, including
+the board tips, boots and joint centres. Missing marks have no pixel
+residual. Depth, the shape of the body, camera intrinsics, contact and
+occluded joints are estimates. Single-view recovery is not unique.
+This is not a sensor recording or an official motion capture release.
+Torso and limbs have been fitted to a different rider. The lead glove
+is constrained to the toe edge. The game adjusts the start, end, stance,
+air time and contact, and synthesises the additional turn of the double.
+The approach and landing use Jinglun Yu's S1C2 data, credited separately.
+The fitted upper-body sweep around touchdown is blended into that recording.
+Neither the fitted 15 fps clip nor the separate 240 Hz inertial record
+provides synchronized high-speed views of this backflip.
+
+Offline rebuild
+With NumPy and SciPy installed, run python3 lift.py from this directory.
+Tested with NumPy 2.3.5 and SciPy 1.17.0. The script reads landmarks.csv
+in pixels measured from the top left, writes the board-relative 3D fit
+to solve.json, and interpolates frames 1–16 to 81 samples in sample.json.
+At runtime sample.json drives the compact grab. Each row contains turn
+fraction, edge and yaw in radians, hip XYZ, chest angles X Y Z (composed
+YZX), lead and rear knee pole angles, then lead/rear elbow, lead/rear
+wrist, pelvis angles Y Z, neck angles Z X and head centre. Positions
+are XYZ metres. Nose is +X, up +Y and toe edge −Z. Rotation angles are
+radians. exit.json provides shoulder-relative arm positions for frames
+15–21, leading wrist and elbow then trailing wrist and elbow, followed
+by the three chest angles (X, Y, Z) in radians. The game
+aligns the estimated contact at frame 16 to the time of landing.

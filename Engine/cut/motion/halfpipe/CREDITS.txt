@@ -1,0 +1,52 @@
+Skybound — on-snow halfpipe motion
+
+Source and licence
+Jinglun Yu (2026). Raw data (supplemental file 3). Figshare, version 1.
+https://doi.org/10.6084/m9.figshare.31240120.v1
+File S1C2.xlsx
+https://ndownloader.figshare.com/files/61601131
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Licence declaration in the versioned DOI record
+https://api.datacite.org/dois/10.6084/m9.figshare.31240120.v1
+
+Study
+Jinglun Yu, Qi Li, Shengnian Zhang and Quan Zhou (2026). Take-off and landing
+techniques in snowboard halfpipe based on inertial measurement units and
+kinematics analysis. PeerJ 14, e21778. https://doi.org/10.7717/peerj.21778
+
+The study recorded Beijing and Hebei provincial team snowboarders outdoors
+using Xsens IMUs. All riders led with the right foot. Both elite and novice
+groups participated. The workbook does not identify S1's group. The source
+trick in the study was a frontside 360°. Skybound adapts approach, take-off,
+landing and recovery motion. The backflip is a separate animation.
+Attribution does not imply endorsement by the authors or athletes.
+
+Changes
+Skybound selected two windows around a jump in S1C2, estimated timing from
+the drop and return of vibration in the foot and prop sensor accelerations,
+removed global translation and rotation, filtered, resampled and retargeted
+the motion. These event labels are estimates for animation, independent of
+the researchers' video annotations.
+
+The frame indices below are zero-based at the workbook's 240 Hz rate.
+Take-off uses frames 2958–3390 with event frame 3318 (13.825 seconds).
+Landing uses frames 3506–3950 with event frame 3590 (14.958333 seconds).
+
+Positions come from the Segment Position sheet. The ankle midpoint is
+the origin. +X points from left ankle to right ankle. The mean normal of
+the boots comes from rotating each foot's local +Z vector with its Segment
+Orientation quaternion. +Z is the normalized cross product of +X and this
+normal. +Y is +Z crossed with +X. Toes point towards negative Z. This
+approximates a moving board frame from foot sensors. No mirroring is needed.
+
+The animation uses ten positions per frame in metres, in the order in the
+JSON joints list. A centred Gaussian kernel with a width of 5.5 samples
+(standard deviation) and radius 18 smooths the board-relative coordinates.
+The bake retains every second sample at 120 Hz and rounds to five decimals.
+
+Rebuilding
+The processed curves are included. To reproduce them, download the original
+workbook outside the project and run this command offline from Engine with
+Python 3.10 or newer. Only Python's standard library is needed.
+python3 cut/motion/halfpipe/bake.py /path/to/S1C2.xlsx

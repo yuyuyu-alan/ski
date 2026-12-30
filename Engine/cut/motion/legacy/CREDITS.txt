@@ -1,0 +1,50 @@
+Archived for Skybound 2.3. Not used in the 2.4 app.
+
+Skybound. Backflip motion capture
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+Carnegie Mellon University Graphics Lab Motion Capture Database, subject 87,
+take 04, backflip. BVH conversion by Bruce Hahne (cgspeed.com), 2010.
+Skybound uses the gymnast's body and wrist offsets, folding and rotation
+curves. For the single flip, the turn timing blends 68% integrated scalar
+rotation progress from Merz and 32% from CMU. A linked double shares one
+takeoff, grab and release with a Hermite bridge between inversions.
+
+Snowboard posture reference
+Constantine Trupcheff, “Rider: Simeon Mitrev Location: Snow Park Borosport”
+(Backflip indy grab), https://www.flickr.com/photos/ctrupcheff/8450741850/
+Creative Commons Attribution 2.0, https://creativecommons.org/licenses/by/2.0/
+The photo sequence informed the hand-authored reach, edge hold, extension
+of the free arm and release. The figure, timing and poses are adapted for
+this game. No photos, likenesses or original video frames are bundled.
+The resulting animation is a composite, not a measured snowboard backflip
+skeleton. No endorsement is implied.
+
+Usage rights
+Bruce Hahne's READMEFIRST.txt, under USAGE RIGHTS, states
+"CMU places no restrictions on the use of the original dataset, and I
+(Bruce) place no additional restrictions on the use of this particular
+BVH conversion."
+
+The same notice quotes the CMU terms
+"Use this data!  This data is free for use in research and commercial
+projects worldwide."
+
+Notice and capture index from the same release
+https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/READMEFIRST.txt#L169-L183
+https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/cmu-mocap-index-text.txt#L1610
+
+Reproducing the processed data
+The game already includes sample.json. To regenerate it, download this file
+without converting line endings and keep the original outside the app.
+https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/087/87_04.bvh
+
+With Node.js 22.12+ and the Engine dependencies installed, run the following
+offline from Engine.
+node cut/motion/legacy/bake.mjs /path/to/87_04.bvh
+
+The script verifies the source file and uses Three.js BVHLoader for forward
+kinematics. Frame 0 is a calibration T-pose. Frame 1 sets the neutral stance.
+Samples 116 through 156 are used at their original 120 Hz, then retimed in
+the game. Only the resulting 41 rows of motion curves ship in the app.

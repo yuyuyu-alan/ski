@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKYBOUND · 落地逐帧记录</title>
+<style>body{background:#f0f5f8;margin:0 auto;max-width:1000px;padding:15px}</style>
+<body>
+<!--BEGIN LOG-->
+<style>
+#logbook{font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#112943;border-top:1px solid #cfdee7;padding-top:15px;margin-top:16px}
+#logbook *{box-sizing:border-box}
+#logbook h2{font-size:19px;margin:0}
+#logbook small{font-size:13px;color:#456078}
+#logbook button,#logbook select{font:600 14px system-ui;background:#122d48;color:white;padding:8px 14px;min-height:40px;border:0;border-radius:8px;cursor:pointer;flex:none}
+#logbook select,#logbook button.light{background:#dfe9f0;color:#14324f}
+#logbook .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#logbook summary{font-weight:600;cursor:pointer;color:#194568;padding:9px 0}
+#logbook textarea{background:white;display:block;border:1px solid #c6d2dc;width:100%;padding:8px;font:14px/1.4 monospace;min-height:70px;border-radius:8px;margin-top:6px}
+#logbook .chartgrid{display:grid;grid-template-columns:1.08fr 1fr;gap:24px}
+#logbook .numbers{background:white;border:1px solid #d6e0e8;padding:14px;border-radius:14px}
+#logbook .numbers b{display:block;font-size:18px}
+#logbook .numbers div{display:flex;justify-content:space-between;font-size:14px;margin:3px 0}
+#logbook .numbers strong{letter-spacing:0;font-style:normal;color:#b44110}
+#logbook .axis{display:flex;justify-content:space-between;color:#46637c;font-size:13px}
+#logbook .plot{display:flex;align-items:flex-end;height:114px;border-bottom:1px solid #c7d5df}
+#logbook .plot button{flex:1 1 0;padding:0;height:100%;background:none;border:0;min-width:0;display:flex;align-items:end}
+#logbook .plot i{display:block;background:#7799b2;margin:0 1px;border-radius:3px 3px 0 0;width:100%}
+#logbook .plot button[aria-pressed=true] i{background:#db4a0b}
+#logbook .plot button:focus-visible{outline:2px solid #1d588f}
+#logbook input{accent-color:#e45620;display:block;margin:5px 0;width:100%;height:25px}
+#logbook .warn{color:#af3706}
+@media(max-width:780px){#logbook .chartgrid{grid-template-columns:1fr;gap:6px}#logbook .plot{height:86px}}
+</style>
+<div id="logbook">
+<h2>3.1 落地逐帧记录</h2>
+<small id="logSource">在游戏首页点 ⓘ，完成六局测试后点「详情」，复制逐帧数据。</small>
+<div id="frameView" hidden>
+<div class="controls">
+<select id="lap" aria-label="测试局"></select>
+<select id="span" aria-label="时间窗口">
+<option value="0">触雪 0–180 ms</option>
+<option value="1">回弹 180–565 ms</option>
+<option value="2">全部记录</option>
+</select>
+</div>
+<div class="chartgrid">
+<div>
+<small id="logRange"></small>
+<div class="plot" id="plot" role="group" aria-label="按提交顺序排列的刷新间隔"></div>
+<div class="axis"><span id="logStart"></span><span id="logEnd"></span></div>
+<input type="range" id="pick" min="0" aria-label="逐帧查看">
+</div>
+<div class="numbers" aria-live="polite">
+<b id="logTitle"></b>
+<div>刷新间隔<strong id="logGap"></strong></div>
+<div>实际回调起点间隔<span id="logElapsed"></span></div>
+<div>回调内 / 回调外<span id="logInside"></span></div>
+<small id="logPhases"></small>
+</div>
+</div>
+<small>默认选中本段最长间隔。每根柱代表一帧，拖动滑杆逐帧查看。回调外时间包含浏览器调度与合成等待，不能单独代表 GPU 耗时。</small>
+</div>
+<details id="localData" open>
+<summary>查看自己的六局记录</summary>
+<small>粘贴 3.1「详情」里的完整 CSV，含表头。只在本页内存中解析，关闭页面即清除。</small>
+<textarea id="pasteFrames" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="粘贴逐帧数据"></textarea>
+<div class="controls"><button id="parseFrames">读取记录</button><button id="restore" class="light" hidden>恢复示例</button><small id="logError" class="warn" role="alert"></small></div>
+</details>
+</div>
+<script type="text/plain" id="example"><!--SAMPLE--></script>
+<script>
+(()=>{
+  const byId=id=>document.getElementById(id)
+  const example=byId('example').textContent.trim()
+  const lap=byId('lap'), span=byId('span'), pick=byId('pick'), plot=byId('plot')
+  const stamp=t=>(t>0?'+':'')+t.toFixed(1)+' ms'
+  const time=t=>t.toFixed(1)+' ms'
+  const bounds=[[0,180],[180,565],[-351,1101]]
+  let all=[],current=[]
+  function point(i){
+    pick.value=i
+    for(let j=0;j<plot.children.length;j++)plot.children[j].setAttribute('aria-pressed',String(i===j))
+    const [,t,gap,elapsed,inside,outside,pose,scene,draw,width]=current[i]
+    byId('logTitle').textContent=stamp(t)+'　'+width+' px'
+    byId('logGap').textContent=time(gap)
+    byId('logElapsed').textContent=time(elapsed)
+    byId('logInside').textContent=time(inside)+' / '+time(outside)
+    byId('logPhases').textContent='回调内含姿态与布料 '+time(pose)+'、雪景 '+time(scene)+'、绘制提交 '+time(draw)
+  }
+  function update(){
+    const [lo,hi]=bounds[+span.value]
+    current=all.filter(([n,t])=>n===+lap.value&&t>=lo&&t<hi)
+    plot.replaceChildren()
+    byId('logRange').textContent=current.length?'刷新间隔 · '+current.length+' 帧，超过 20 ms 共 '+current.filter(r=>r[2]>20).length+' 帧':'该时段没有采样，请选择其他窗口'
+    pick.disabled=!current.length
+    byId('logStart').textContent=byId('logEnd').textContent=''
+    byId('logTitle').parentElement.hidden=!current.length
+    if(!current.length)return
+    const gaps=current.map(r=>r[2]), max=Math.max(...gaps)
+    pick.max=current.length-1
+    byId('logStart').textContent=stamp(current[0][1])
+    byId('logEnd').textContent=stamp(current[current.length-1][1])
+    for(const [i,[,t,gap]] of current.entries()){
+      const button=document.createElement('button'),bar=document.createElement('i')
+      button.title=stamp(t)+' · '+time(gap)
+      button.setAttribute('aria-label',button.title)
+      bar.style.height=(100*gap/max)+'%'
+      button.appendChild(bar)
+      button.onclick=()=>point(i)
+      plot.appendChild(button)
+    }
+    point(gaps.indexOf(max))
+  }
+  function load(input,sample=false){
+    const [header,...lines]=input.trim().split(/\r?\n/)
+    const parsed=lines.map(s=>s.split(',').map(v=>v.trim()?Number(v):NaN))
+    if(!header.startsWith('局,距触雪_ms,刷新间隔_ms,')||!parsed.length||parsed.length>1800||
+      parsed.some(r=>r.length!==10||r.some(x=>!Number.isFinite(x))||!Number.isInteger(r[0])||
+      r[0]<1||r[0]>6||r[1]<-350||r[1]>1100||r[2]<=0||r.slice(3).some(x=>x<0)||
+      Math.abs(r[3]-r[4]-r[5])>.05||!Number.isInteger(r[9]))){
+      byId('logError').textContent='数据不完整，请重新复制含表头的逐帧记录。'
+      return
+    }
+    all=parsed
+    byId('logSource').textContent=sample?'示例来自云端 B 组的六局抓板双周，使用软件渲染。':'当前显示本机粘贴的记录。'
+    byId('logError').textContent=byId('pasteFrames').value=''
+    byId('localData').open=false
+    byId('frameView').hidden=false
+    byId('restore').hidden=sample||!example.startsWith('局,')
+    lap.replaceChildren(...Array.from(new Set(all.map(r=>r[0])),n=>new Option('第 '+n+' 局',n)))
+    const early=all.filter(r=>r[1]>=0&&r[1]<180)
+    span.value=early.length?0:2
+    const candidates=early.length?early:all
+    lap.value=candidates.reduce((a,b)=>a[2]>b[2]?a:b)[0]
+    update()
+  }
+  lap.onchange=span.onchange=update
+  pick.oninput=()=>point(+pick.value)
+  byId('parseFrames').onclick=()=>load(byId('pasteFrames').value)
+  byId('restore').onclick=()=>load(example,true)
+  if(example.startsWith('局,'))load(example,true)
+})()
+</script>
+<!--END LOG-->
+</body></html>

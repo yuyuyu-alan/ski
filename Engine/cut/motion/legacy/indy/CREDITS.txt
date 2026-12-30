@@ -1,0 +1,53 @@
+Archived for Skybound 2.3. Not used in the 2.4 app.
+
+Skybound — snowboard rotation timing
+
+Source and licence
+Christian Merz (2024). An inertial measurement unit is a valid alternative
+to a video motion capture system for rotational parameters in snowboard
+freestyle. Figshare, version 1.
+https://doi.org/10.6084/m9.figshare.26088109.v1
+Original workbook data.xlsx
+https://ndownloader.figshare.com/files/47210365
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Licence declaration in the versioned DOI record
+https://api.datacite.org/dois/10.6084/m9.figshare.26088109.v1
+
+Source trial
+The “motion capture” sheet identifies row 54 as subject 4 performing
+“Crippler_indy_2 + Board”. Column C gives the called rotation of 540°.
+D54 through JH54 contain 265 scalar angular speeds in degrees per second,
+covering frames 0 through 264. Speed peaks at 494.552°/s at frame 22.
+
+Skybound adapts the timing of this trick for a different rotation. A scalar
+speed curve cannot specify the axis or direction of rotation, identify the
+instant of inversion or recover individual joint poses. The data provide
+no recorded skeleton of a single 360° backflip. The related study reports eight elite
+riders, 88 bounce-board tricks on a trampoline and simultaneous IMU and
+markerless video measurement. https://doi.org/10.1016/j.measen.2025.101872
+Attribution does not imply endorsement by the author or rider.
+
+Changes and calculations
+For each frame i, average the speeds at frames i+k for k from −12 to 12
+with Gaussian weights exp(−k²/32), a standard deviation of four frames.
+Divide by the sum of weights for available frames only. Multiply the result
+by t²(3−2t), where t = min(1, i/12, (264−i)/12), to ease the speed to zero
+at both ends. Filtered speed v peaks at 475.710°/s at frame 22.
+
+Use trapezoids with one frame per interval. Set A[0] = 0 and accumulate
+A[i+1] = A[i] + (v[i]+v[i+1])/2. The total A[264] is 85042.844623 in
+speed-times-frame units. The time per frame cancels during normalization.
+For each k from 0 through 79, set x = 264k/80, i = floor(x), f = x−i.
+Linearly interpolate the speed at x as w = v[i]+f(v[i+1]−v[i]). The
+relative progress at k/80 is (A[i]+f(v[i]+w)/2)/A[264]. Round to seven
+decimal places and finish with 1 at k = 80. The 81 numbers in speed.json
+measure cumulative progress, independent of flight duration and turn angle.
+
+Rebuilding
+Download the original workbook outside the project. From Engine, run this
+command offline with Python 3.10 or newer and the standard library.
+python3 cut/motion/legacy/indy/bake.py /path/to/data.xlsx
+
+The script verifies the original file's SHA-256 and writes speed.json
+beside bake.py. The full workbook is unnecessary at runtime.

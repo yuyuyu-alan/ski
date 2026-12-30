@@ -1,0 +1,17 @@
+SNOW GLOVES
+
+Adapted from Gloves_Hand (toigo_gloves_short) by Margaret Toigo (MRT),
+CC0 1.0. The gloves were fitted to the MakeHuman base mesh, posed, padded,
+and given new cuffs, stitched protective panels, and colors.
+https://static.makehumancommunity.org/assets/assetpacks/gloves01.html
+https://files.makehumancommunity.org/asset_packs/gloves01/gloves01_cc0.zip
+
+MakeHuman community, MPFB base mesh and skeletal landmarks, CC0 1.0.
+https://github.com/makehumancommunity/mpfb2/blob/30c159e4632ce72a6c0c6ec9650987cf432608cc/LICENSE.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Offline rebuild with Python 3 and NumPy
+1. Extract clothes/toigo_gloves_short/ from gloves01_cc0.zip into a work folder.
+2. Copy src/mpfb/data/3dobjs/base.obj and src/mpfb/data/rigs/standard/rig.mixamo.json
+   from the MPFB revision above into the same work folder.
+3. Run python3 bake_gloves.py /path/to/work/folder
